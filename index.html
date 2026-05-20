@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SchemaExpertify Studio — enterprise AI manifest creator for llms.txt, llms-full.txt, crawler policies, and GEO." />
+  <meta name="author" content="SchemaExpertify" />
+  <link rel="canonical" href="https://schemaexpertify.com/" />
+  <title>SchemaExpertify Studio — AI llms.txt Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            base: '#090d16',
+            panel: '#111827',
+            border: '#1f2937',
+            accent: '#10b981',
+            cyan: '#06b6d4',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="min-h-screen bg-base text-slate-200 antialiased">
+
+  <!-- Header -->
+  <header class="border-b border-border/80 bg-panel/40 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-cyan-500/20 border border-emerald-500/30 flex items-center justify-center" aria-hidden="true">
+          <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-semibold text-white tracking-tight">SchemaExpertify Studio</h1>
+          <p class="text-xs text-slate-500">
+            AI Manifest Engine by
+            <a href="https://schemaexpertify.com/" target="_blank" rel="noopener noreferrer" class="brand-link text-emerald-400 hover:underline">SchemaExpertify</a>
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-slate-500">
+        <a href="https://schemaexpertify.com/" target="_blank" rel="noopener noreferrer" class="brand-link text-emerald-400/90 hover:text-emerald-400 transition-colors">schemaexpertify.com</a>
+        <span class="text-slate-600" aria-hidden="true">·</span>
+        <a href="https://llmstxt.org/" target="_blank" rel="noopener noreferrer" class="hover:text-slate-300 transition-colors">llmstxt.org spec</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
+    <div class="dashboard-grid">
+
+      <!-- LEFT: Input Panel -->
+      <aside class="input-panel space-y-6" aria-label="Manifest configuration">
+
+        <!-- Manifest type -->
+        <section class="panel-card">
+          <h2 class="panel-heading">Output Format</h2>
+          <div class="format-toggle-group" role="radiogroup" aria-label="Manifest format">
+            <label class="format-option">
+              <input type="radio" name="manifest-type" value="llms" class="format-radio" checked />
+              <span class="format-label">
+                <span class="format-title">llms.txt</span>
+                <span class="format-desc">Curated overview &amp; links</span>
+              </span>
+            </label>
+            <label class="format-option">
+              <input type="radio" name="manifest-type" value="llms-full" class="format-radio" />
+              <span class="format-label">
+                <span class="format-title">llms-full.txt</span>
+                <span class="format-desc">Expanded deep documentation</span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Primary details -->
+        <section class="panel-card">
+          <h2 class="panel-heading">Primary Details</h2>
+          <div class="space-y-4">
+            <div class="field-group">
+              <label for="site-name" class="field-label">Site Name <span class="text-emerald-500/80">*</span></label>
+              <input type="text" id="site-name" class="field-input" placeholder="Acme Corporation" autocomplete="organization" />
+            </div>
+            <div class="field-group">
+              <label for="root-url" class="field-label">Root URL</label>
+              <input type="url" id="root-url" class="field-input" placeholder="https://example.com" autocomplete="url" />
+            </div>
+            <div class="field-group">
+              <label for="main-summary" class="field-label">Main Summary / Description</label>
+              <textarea id="main-summary" class="field-input field-textarea" rows="4" placeholder="A concise blockquote-ready summary of what your site offers and who it serves."></textarea>
+            </div>
+            <div class="field-group" id="full-details-group">
+              <label for="extended-details" class="field-label">Extended Context <span class="text-slate-500 font-normal">(llms-full only)</span></label>
+              <textarea id="extended-details" class="field-input field-textarea" rows="3" placeholder="Additional paragraphs, audience notes, or interpretation guidance for AI models."></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- URL section mapping -->
+        <section class="panel-card">
+          <h2 class="panel-heading">Advanced URL Section Mapping</h2>
+          <p class="text-xs text-slate-500 mb-4">Optional paths appended under structured # Sections in your manifest.</p>
+          <div class="space-y-4">
+
+            <div class="url-map-row">
+              <div class="field-group flex-1 min-w-0">
+                <label for="docs-label" class="field-label">Section Label</label>
+                <input type="text" id="docs-label" class="field-input field-input-sm" value="Documentation" placeholder="Documentation" />
+              </div>
+              <div class="field-group flex-[2] min-w-0">
+                <label for="docs-url" class="field-label">Documentation URL</label>
+                <input type="text" id="docs-url" class="field-input field-input-sm" placeholder="/docs or https://example.com/docs" />
+              </div>
+            </div>
+
+            <div class="url-map-row">
+              <div class="field-group flex-1 min-w-0">
+                <label for="blog-label" class="field-label">Section Label</label>
+                <input type="text" id="blog-label" class="field-input field-input-sm" value="Blog" placeholder="Blog" />
+              </div>
+              <div class="field-group flex-[2] min-w-0">
+                <label for="blog-url" class="field-label">Blog / Article Feed URL</label>
+                <input type="text" id="blog-url" class="field-input field-input-sm" placeholder="/blog or https://example.com/blog" />
+              </div>
+            </div>
+
+            <div class="url-map-row">
+              <div class="field-group flex-1 min-w-0">
+                <label for="api-label" class="field-label">Section Label</label>
+                <input type="text" id="api-label" class="field-input field-input-sm" value="API Reference" placeholder="API Reference" />
+              </div>
+              <div class="field-group flex-[2] min-w-0">
+                <label for="api-url" class="field-label">API Endpoints Reference</label>
+                <input type="text" id="api-url" class="field-input field-input-sm" placeholder="/api or https://example.com/api" />
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Bot toggles -->
+        <section class="panel-card">
+          <h2 class="panel-heading">AI Crawler &amp; Bot Permissions</h2>
+          <p class="text-xs text-slate-500 mb-4">Controls User-agent policy blocks embedded in your manifest.</p>
+          <div class="space-y-1">
+
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-title">Allow AI Scrapers (General)</span>
+                <span class="toggle-desc">Permit broad AI indexing &amp; inference crawlers</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="allow-scrapers" checked />
+                <span class="toggle-slider" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-title">Allow AI Model Training</span>
+                <span class="toggle-desc">Allow-Training directive for model fine-tuning</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="allow-training" />
+                <span class="toggle-slider" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div class="toggle-divider"></div>
+            <p class="text-[10px] uppercase tracking-wider text-slate-600 px-1 pt-2 pb-1">Agent Overrides</p>
+
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-title">OpenAI — GPTBot</span>
+                <span class="toggle-desc">User-agent: GPTBot</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="allow-gptbot" checked />
+                <span class="toggle-slider" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-title">Anthropic — Claude-Web</span>
+                <span class="toggle-desc">User-agent: Claude-Web / ClaudeBot</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="allow-claude" checked />
+                <span class="toggle-slider" aria-hidden="true"></span>
+              </label>
+            </div>
+
+            <div class="toggle-row">
+              <div class="toggle-info">
+                <span class="toggle-title">Google — Google-Extended</span>
+                <span class="toggle-desc">User-agent: Google-Extended</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="allow-google-extended" checked />
+                <span class="toggle-slider" aria-hidden="true"></span>
+              </label>
+            </div>
+
+          </div>
+        </section>
+
+      </aside>
+
+      <!-- RIGHT: Preview Panel -->
+      <section class="preview-panel" aria-label="Manifest preview">
+        <div class="ide-window sticky-preview">
+          <div class="ide-titlebar">
+            <div class="window-dots" aria-hidden="true">
+              <span class="dot dot-red"></span>
+              <span class="dot dot-yellow"></span>
+              <span class="dot dot-green"></span>
+            </div>
+            <span class="ide-filename" id="preview-filename">llms.txt</span>
+            <button type="button" id="copy-btn" class="copy-btn" aria-label="Copy manifest to clipboard">
+              <svg class="copy-icon" id="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"></path>
+              </svg>
+              <span id="copy-btn-text">Copy Manifest</span>
+            </button>
+          </div>
+          <div class="ide-toolbar">
+            <span class="toolbar-badge" id="format-badge">llms.txt</span>
+            <span class="toolbar-meta" id="char-count">0 characters</span>
+            <span class="toolbar-meta hidden sm:inline" id="line-count">0 lines</span>
+          </div>
+          <div class="ide-editor custom-scrollbar">
+            <pre class="code-pre"><code id="manifest-output" class="language-markdown"># Your Site Name
+
+&gt; Add a summary to generate your AI manifest.</code></pre>
+          </div>
+          <div class="ide-statusbar">
+            <span>UTF-8</span>
+            <span>Markdown</span>
+            <span class="text-emerald-500/70">Live preview</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer border-t border-border/60 mt-8">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-5 text-center text-xs text-slate-600 space-y-2">
+      <p class="footer-deploy">
+        Host at <code>/llms.txt</code> or <code>/llms-full.txt</code> on your domain root
+        <span class="text-slate-700" aria-hidden="true">·</span>
+        Complements <code>robots.txt</code>
+      </p>
+      <p class="footer-credit text-slate-500">
+        Engineered and maintained by
+        <a href="https://schemaexpertify.com/" target="_blank" rel="noopener noreferrer" class="brand-link text-emerald-500/80 hover:underline">SchemaExpertify</a>
+        for advanced technical SEO and Generative Engine Optimization (GEO).
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
